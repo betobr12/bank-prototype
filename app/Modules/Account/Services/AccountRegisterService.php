@@ -63,6 +63,16 @@ class AccountRegisterService implements AccountRegisterServiceInterface
             return response()->json($autenticateDocument);
         }
 
+        $authUser = auth()->user();
+        if ($authUser && (int) ($authUser->level_access_id ?? 2) !== 1) {
+            $authCpf = preg_replace('/[^0-9]/', '', (string) $authUser->cpf);
+            if ($cpfCnpj !== $authCpf) {
+                return response()->json([
+                    'error' => 'Você só pode criar conta para o seu próprio CPF',
+                ], 403);
+            }
+        }
+
         $type = strlen($cpfCnpj) == 11 ? 2 : 1;
 
         if (!empty($userToAccount = $this->userRepository->firstUser((object)

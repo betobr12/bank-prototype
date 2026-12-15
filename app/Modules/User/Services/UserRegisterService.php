@@ -88,6 +88,7 @@ class UserRegisterService implements UserRegisterServiceInterface
             'email' => $data->email,
             'cpf' => $cpf_cnpj,
             'phone' => $data->phone,
+            'level_access_id' => (int) ($data->level_access_id ?? 2),
             'password' => Hash::make($data->password)
         ])) {
             return response()->json(["success" => "Usuário registrado com sucesso", "user" => $user]);

@@ -20,4 +20,12 @@ class AccountController extends Controller
     {
         return $accountListService->handler($id);
     }
+
+    /**
+     * Get the authenticated user's own complete account data.
+     */
+    protected function myAccount(AccountListService $accountListService)
+    {
+        return $accountListService->myAccount();
+    }
 }

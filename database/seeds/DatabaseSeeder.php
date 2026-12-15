@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call(UsersTableSeeder::class);
+        $this->call(UserLevelAccessSeeder::class);
         $this->call(TypesTableSeeder::class);
         $this->call(TypeTransactionsTableSeeder::class);
     }

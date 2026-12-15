@@ -17,8 +17,9 @@ Route::post('/login', 'LoginController@login');
 
 Route::group(['middleware' => 'auth:api'], function () {
 
-    Route::prefix('account')->group(function ($id) {
+    Route::prefix('account')->group(function () {
         Route::post('/', 'AccountController@new');
+        Route::get('/me', 'AccountController@myAccount');
         Route::get('/{id}', 'AccountController@get');
     });
 
@@ -32,7 +33,7 @@ Route::group(['middleware' => 'auth:api'], function () {
 
     Route::post('logout', 'LoginController@logout');
 
-    Route::prefix('transaction')->group(function ($id) {
+    Route::prefix('transaction')->group(function () {
         Route::post('/deposit', 'TransactionController@deposit');
         Route::post('/cell_recharge', 'TransactionController@cellRecharge');
         Route::post('/bill_payment', 'TransactionController@billPayment');
@@ -40,9 +41,14 @@ Route::group(['middleware' => 'auth:api'], function () {
         Route::post('/card_pay', 'TransactionController@cardPay');
     });
 
-    Route::prefix('users')->group(function ($id) {
-        Route::get('/', 'UserController@get');
-        Route::post('/register', 'UserController@register');
+    // Admin / Manager routes (level_access_id = 1)
+    Route::group(['middleware' => 'level.access:1'], function () {
+        Route::get('/transaction/all', 'TransactionController@all');
+
+        Route::prefix('users')->group(function () {
+            Route::get('/', 'UserController@get');
+            Route::post('/register', 'UserController@register');
+        });
     });
 
 });

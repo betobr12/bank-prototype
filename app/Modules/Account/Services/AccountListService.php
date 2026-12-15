@@ -33,17 +33,44 @@ class AccountListService implements AccountListServiceInterface
     }
 
     /**
+     * Get the authenticated user's own complete account data.
+     */
+    public function myAccount(): JsonResponse
+    {
+        $user = auth()->user();
+        $account = $this->accountRepository->firstAccount((object) [
+            'user_id' => $user->id,
+        ]);
+
+        if (!$account || empty($account->id)) {
+            return response()->json([
+                'data_account' => [],
+                'card' => null,
+                'transactions' => [],
+                'card_transactions' => [],
+            ]);
+        }
+
+        return $this->list((int) $account->id);
+    }
+
+    /**
      * @param $data
      * @return mixed
      */
     public function list(int $id): JsonResponse
     {
         $user = auth()->user();
-        if (!$this->accountRepository->get((object) [
-            'id' => $id,
-            'user_id' => $user->id
-        ])) {
-            return response()->json(['error' => 'ID informado não pertence a sua conta']);
+        $isAdmin = (int) ($user->level_access_id ?? 2) === 1;
+
+        if (!$isAdmin) {
+            $ownedAccounts = $this->accountRepository->get((object) [
+                'id' => $id,
+                'user_id' => $user->id
+            ]);
+            if (empty($ownedAccounts) || count($ownedAccounts) === 0) {
+                return response()->json(['error' => 'ID informado não pertence a sua conta'], 403);
+            }
         }
 
         $account = new Account();
@@ -58,8 +85,12 @@ class AccountListService implements AccountListServiceInterface
         $card = new Card();
         $card->account_id = $id;
 
+        $accountFilter = $isAdmin
+            ? (object) ['id' => $id]
+            : (object) ['id' => $id, 'user_id' => $user->id];
+
         return response()->json([
-            "data_account" => $this->accountRepository->get((object) ['id' => $id]),
+            "data_account" => $this->accountRepository->get($accountFilter),
             "card" => $card->getCard(),
             "transactions" => $transactions->getTransactions(),
             "card_transactions" => $card_transactions->getCardTransactions()]

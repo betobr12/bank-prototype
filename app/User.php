@@ -18,7 +18,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'email', 'password', 'phone', 'cpf'
+        'name', 'email', 'password', 'phone', 'cpf', 'level_access_id'
     ];
 
     /**
@@ -97,6 +97,7 @@ class User extends Authenticatable
                 usr.email,
                 usr.phone,
                 usr.cpf,
+                usr.level_access_id,
                 usr.created_at
             ")
             ->when($this->id, function ($query, $id) {

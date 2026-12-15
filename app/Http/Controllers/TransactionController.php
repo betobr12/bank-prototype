@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Transaction;
 use Illuminate\Http\Request;
+use App\Modules\Transaction\Services\AllTransactionsService;
 use App\Modules\Transaction\Services\DepositTransactionService;
 use App\Modules\Transaction\Services\TransferTransactionService;
 use App\Modules\Transaction\Services\BillPaymentTransactionService;
@@ -60,5 +61,13 @@ class TransactionController extends Controller
         CardPaymentTransactionService $cardPaymentTransactionService
     ) {
         return $cardPaymentTransactionService->handler($request);
+    }
+
+    /**
+     * List all transactions and account balances (Admin level_access_id = 1).
+     */
+    protected function all(AllTransactionsService $allTransactionsService)
+    {
+        return $allTransactionsService->handler();
     }
 }

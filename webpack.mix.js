@@ -11,5 +11,14 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/js/app.js', 'public/js')
-    .sass('resources/sass/app.scss', 'public/css');
+mix.react('resources/js/app.js', 'public/js')
+    .sass('resources/sass/app.scss', 'public/css')
+    .override((config) => {
+        // Remove Laravel Mix 5's default VueLoaderPlugin since this app uses React only.
+        config.plugins = config.plugins.filter(
+            (plugin) => plugin && plugin.constructor && plugin.constructor.name !== 'VueLoaderPlugin'
+        );
+        config.module.rules = config.module.rules.filter(
+            (rule) => String(rule.test) !== String(/\.vue$/)
+        );
+    });
