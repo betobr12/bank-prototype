@@ -14,8 +14,11 @@ class LoginService implements LoginServiceInterface
     /**
      * @var mixed
      */
-    private Document $document;
+    private $document;
 
+    /**
+     * @param Document $document
+     */
     public function __construct(
         Document $document
     ) {

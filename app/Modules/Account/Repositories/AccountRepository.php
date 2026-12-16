@@ -79,4 +79,14 @@ class AccountRepository extends BaseRepository implements AccountRepositoryInter
         return $this->model->get() ?? [];
     }
 
+    /**
+     * Return all active accounts with their consolidated balances.
+     *
+     * @return mixed
+     */
+    public function getBalances()
+    {
+        return $this->model->getBalances() ?? [];
+    }
+
 }

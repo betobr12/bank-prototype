@@ -10,9 +10,18 @@ use App\Modules\Transaction\Services\Contracts\TransferTransactionServiceInterfa
 
 class TransferTransactionService implements TransferTransactionServiceInterface
 {
-    private TransactionRepositoryInterface $transactionRepository;
-    private AccountRepositoryInterface $accountRepository;
-    private CreateTransactionService $createTransactionService;
+    /**
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $createTransactionService;
 
     /**
      * @param TransactionRepositoryInterface $transactionRepository
@@ -54,8 +63,8 @@ class TransferTransactionService implements TransferTransactionServiceInterface
 
         if (!$account_favored = $this->accountRepository->firstAccount((object) [
             'cpf_cnpj' => $data->cpf_cnpj,
-            'agency', '=', $data->agency,
-            'number_account', '=', $data->number_account
+            'agency' => $data->agency,
+            'number_account' => $data->number_account
         ])) {
             return response()->json(["error" => "Favorecido informado não possui uma conta"]);
         }

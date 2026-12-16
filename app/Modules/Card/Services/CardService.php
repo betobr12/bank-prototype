@@ -10,8 +10,14 @@ use App\Modules\Account\Repositories\Contracts\AccountRepositoryInterface;
 
 class CardService implements CardServiceInterface
 {
-    private AccountRepositoryInterface $accountRepository;
-    private CardRepositoryInterface $cardRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $cardRepository;
 
     /**
      * @param AccountRepositoryInterface $accountRepository
@@ -43,14 +49,14 @@ class CardService implements CardServiceInterface
         $user = auth()->user();
 
         if (!$account = $this->accountRepository->firstAccount((object) [
-            'user_id', '=', $user->id]
-        )) {
+            'user_id' => $user->id
+        ])) {
             return response()->json(["error" => "Usuário não possui uma conta"]);
         }
 
         if ($cardAccount = $this->cardRepository->firstCard((object) [
-            'user_id', '=', $user->id,
-            'account_id', '=', $account->id
+            'user_id' => $user->id,
+            'account_id' => $account->id
         ])) {
             return response()->json(["error" => "Você já possui um cartão", "card" => $cardAccount]);
         }

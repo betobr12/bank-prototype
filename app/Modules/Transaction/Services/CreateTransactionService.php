@@ -10,10 +10,18 @@ use App\Modules\Transaction\Repositories\Contracts\TransactionRepositoryInterfac
 
 class CreateTransactionService implements CreateTransactionServiceInterface
 {
-    private TransactionRepositoryInterface $transactionRepository;
-    private AccountRepositoryInterface $accountRepository;
     /**
-     * @param TransactionRepositoryInterface $userRepository
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+
+    /**
+     * @param TransactionRepositoryInterface $transactionRepository
+     * @param AccountRepositoryInterface $accountRepository
      */
     public function __construct(
         TransactionRepositoryInterface $transactionRepository,

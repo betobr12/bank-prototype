@@ -2,30 +2,53 @@
 
 namespace App\Modules\Account\Services;
 
-use App\Card;
-use App\Account;
-use App\Transaction;
-use App\CardTransaction;
 use Illuminate\Http\JsonResponse;
+use App\Modules\Card\Repositories\Contracts\CardRepositoryInterface;
 use App\Modules\Account\Services\Contracts\AccountListServiceInterface;
 use App\Modules\Account\Repositories\Contracts\AccountRepositoryInterface;
+use App\Modules\Transaction\Repositories\Contracts\TransactionRepositoryInterface;
+use App\Modules\CardTransaction\Repositories\Contracts\CardTransactionRepositoryInterface;
 
 class AccountListService implements AccountListServiceInterface
 {
-    private AccountRepositoryInterface $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $cardRepository;
+    /**
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $cardTransactionRepository;
 
     /**
-     * @param AccountRepositoryInterface $userRepository
+     * @param AccountRepositoryInterface $accountRepository
+     * @param CardRepositoryInterface $cardRepository
+     * @param TransactionRepositoryInterface $transactionRepository
+     * @param CardTransactionRepositoryInterface $cardTransactionRepository
      */
     public function __construct(
-        AccountRepositoryInterface $accountRepository
+        AccountRepositoryInterface $accountRepository,
+        CardRepositoryInterface $cardRepository,
+        TransactionRepositoryInterface $transactionRepository,
+        CardTransactionRepositoryInterface $cardTransactionRepository
     ) {
         $this->accountRepository = $accountRepository;
+        $this->cardRepository = $cardRepository;
+        $this->transactionRepository = $transactionRepository;
+        $this->cardTransactionRepository = $cardTransactionRepository;
     }
 
     /**
-     * @param $data
-     * @return mixed
+     * @param $id
+     * @return JsonResponse
      */
     public function handler($id): JsonResponse
     {
@@ -39,7 +62,7 @@ class AccountListService implements AccountListServiceInterface
     {
         $user = auth()->user();
         $account = $this->accountRepository->firstAccount((object) [
-            'user_id' => $user->id,
+            'user_id' => $user->id
         ]);
 
         if (!$account || empty($account->id)) {
@@ -47,7 +70,7 @@ class AccountListService implements AccountListServiceInterface
                 'data_account' => [],
                 'card' => null,
                 'transactions' => [],
-                'card_transactions' => [],
+                'card_transactions' => []
             ]);
         }
 
@@ -55,8 +78,8 @@ class AccountListService implements AccountListServiceInterface
     }
 
     /**
-     * @param $data
-     * @return mixed
+     * @param int $id
+     * @return JsonResponse
      */
     public function list(int $id): JsonResponse
     {
@@ -73,28 +96,17 @@ class AccountListService implements AccountListServiceInterface
             }
         }
 
-        $account = new Account();
-        $account->account_id = $id;
-
-        $transactions = new Transaction();
-        $transactions->account_id = $id;
-
-        $card_transactions = new CardTransaction();
-        $card_transactions->account_id = $id;
-
-        $card = new Card();
-        $card->account_id = $id;
-
         $accountFilter = $isAdmin
             ? (object) ['id' => $id]
             : (object) ['id' => $id, 'user_id' => $user->id];
 
+        $byAccountFilter = (object) ['account_id' => $id];
+
         return response()->json([
             "data_account" => $this->accountRepository->get($accountFilter),
-            "card" => $card->getCard(),
-            "transactions" => $transactions->getTransactions(),
-            "card_transactions" => $card_transactions->getCardTransactions()]
-        );
-
+            "card" => $this->cardRepository->getCard($byAccountFilter),
+            "transactions" => $this->transactionRepository->getTransactions($byAccountFilter),
+            "card_transactions" => $this->cardTransactionRepository->getCardTransactions($byAccountFilter)
+        ]);
     }
 }

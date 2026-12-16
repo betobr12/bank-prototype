@@ -7,8 +7,11 @@ use App\Libraries\GenerateAccount;
 use App\Modules\Account\Repositories\Contracts\AccountRepositoryInterface;
 use App\Modules\Account\Services\AccountListService;
 use App\Modules\Account\Services\AccountRegisterService;
+use App\Modules\Card\Repositories\Contracts\CardRepositoryInterface;
+use App\Modules\CardTransaction\Repositories\Contracts\CardTransactionRepositoryInterface;
 use App\Modules\Company\Repositories\Contracts\CompanyRepositoryInterface;
 use App\Modules\Person\Repositories\Contracts\PersonRepositoryInterface;
+use App\Modules\Transaction\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Modules\User\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,9 +34,12 @@ class AccountAccessControlTest extends TestCase
         ]);
 
         $accRepo = Mockery::mock(AccountRepositoryInterface::class);
+        $cardRepo = Mockery::mock(CardRepositoryInterface::class);
+        $txRepo = Mockery::mock(TransactionRepositoryInterface::class);
+        $cardTxRepo = Mockery::mock(CardTransactionRepositoryInterface::class);
         $accRepo->shouldReceive('get')->once()->andReturn([]);
 
-        $service = new AccountListService($accRepo);
+        $service = new AccountListService($accRepo, $cardRepo, $txRepo, $cardTxRepo);
         $response = $service->handler(99);
 
         $this->assertSame(403, $response->getStatusCode());

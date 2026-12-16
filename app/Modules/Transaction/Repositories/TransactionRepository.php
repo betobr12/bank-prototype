@@ -47,6 +47,16 @@ class TransactionRepository extends BaseRepository implements TransactionReposit
      * @param object $data
      * @return mixed
      */
+    public function getTransactions(object $data)
+    {
+        $this->parameters($data);
+        return $this->model->getTransactions() ?? [];
+    }
+
+    /**
+     * @param object $data
+     * @return mixed
+     */
     public function get(object $data)
     {
         $this->parameters($data);

@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { bankApi } from '../services/api';
 
+function formatCurrency(val) {
+    const num = Number(val || 0);
+    return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
 export default function CardsPanel({ accountData, onRefresh }) {
     const [store, setStore] = useState('');
     const [purchaseValue, setPurchaseValue] = useState('');
@@ -13,8 +18,13 @@ export default function CardsPanel({ accountData, onRefresh }) {
     const [loading, setLoading] = useState(false);
     const [feedback, setFeedback] = useState(null);
 
-    const card = accountData && accountData.card;
+    const rawCard = accountData && accountData.card;
+    const card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
     const cardTransactions = (accountData && accountData.card_transactions) || [];
+    const currentCardBalance =
+        cardTransactions.length > 0
+            ? cardTransactions[cardTransactions.length - 1].balance
+            : 0;
 
     const handleIssueCard = async () => {
         setFeedback(null);
@@ -118,16 +128,57 @@ export default function CardsPanel({ accountData, onRefresh }) {
                 </div>
             )}
 
-            <div className="bwm-credit-card-preview">
-                <div className="bwm-credit-card-preview__top">
-                    <span>PortBank</span>
-                    <span>CRÉDITO</span>
+            <div className="bwm-two-col">
+                <div className="bwm-credit-card-preview">
+                    <div className="bwm-credit-card-preview__top">
+                        <span>PortBank</span>
+                        <span>CRÉDITO</span>
+                    </div>
+                    <div className="bwm-credit-card-preview__number">
+                        {card && card.number_card ? card.number_card : '•••• •••• •••• ••••'}
+                    </div>
+                    <div className="bwm-credit-card-preview__bottom">
+                        <span>{card ? 'Cartão Ativo' : 'Nenhum cartão emitido'}</span>
+                        {card && card.account_id && <span>Conta #{card.account_id}</span>}
+                    </div>
                 </div>
-                <div className="bwm-credit-card-preview__number">
-                    {card && card.number_card ? card.number_card : '•••• •••• •••• ••••'}
-                </div>
-                <div className="bwm-credit-card-preview__bottom">
-                    <span>{card ? 'Cartão Ativo' : 'Nenhum cartão emitido'}</span>
+
+                <div className="bwm-card">
+                    <div className="bwm-card__header">
+                        <h3>Dados do Cartão</h3>
+                    </div>
+                    {card ? (
+                        <div className="bwm-detail-box" style={{ marginTop: 0 }}>
+                            <div>
+                                <strong>ID do Cartão:</strong> #{card.id}
+                            </div>
+                            <div>
+                                <strong>Número:</strong> {card.number_card}
+                            </div>
+                            <div>
+                                <strong>Conta Vinculada:</strong> #{card.account_id}
+                            </div>
+                            <div>
+                                <strong>Emitido em:</strong> {card.created_at || '-'}
+                            </div>
+                            <div>
+                                <strong>Saldo da Fatura:</strong>{' '}
+                                <span
+                                    className={
+                                        Number(currentCardBalance) >= 0
+                                            ? 'bwm-amount--pos'
+                                            : 'bwm-amount--neg'
+                                    }
+                                >
+                                    {formatCurrency(currentCardBalance)}
+                                </span>
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="bwm-empty">
+                            Nenhum cartão emitido para esta conta. Clique em "Solicitar Novo Cartão".
+                        </p>
+                    )}
                 </div>
             </div>
 
@@ -243,8 +294,16 @@ export default function CardsPanel({ accountData, onRefresh }) {
                                     <tr key={ct.id || idx}>
                                         <td>{ct.date || ct.created_at || '-'}</td>
                                         <td>{ct.store || '-'}</td>
-                                        <td>{ct.value}</td>
-                                        <td>{ct.balance}</td>
+                                        <td
+                                            className={
+                                                Number(ct.value) >= 0
+                                                    ? 'bwm-amount--pos'
+                                                    : 'bwm-amount--neg'
+                                            }
+                                        >
+                                            {formatCurrency(ct.value)}
+                                        </td>
+                                        <td>{formatCurrency(ct.balance)}</td>
                                     </tr>
                                 ))}
                             </tbody>

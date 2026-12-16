@@ -10,9 +10,18 @@ use App\Modules\Transaction\Services\Contracts\BillPaymentTransactionServiceInte
 
 class BillPaymentTransactionService implements BillPaymentTransactionServiceInterface
 {
-    private TransactionRepositoryInterface $transactionRepository;
-    private AccountRepositoryInterface $accountRepository;
-    private CreateTransactionService $createTransactionService;
+    /**
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $createTransactionService;
 
     /**
      * @param TransactionRepositoryInterface $transactionRepository

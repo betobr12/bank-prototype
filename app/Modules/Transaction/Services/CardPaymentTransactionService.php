@@ -12,11 +12,26 @@ use App\Modules\CardTransaction\Repositories\Contracts\CardTransactionRepository
 
 class CardPaymentTransactionService implements CardPaymentTransactionServiceInterface
 {
-    private TransactionRepositoryInterface $transactionRepository;
-    private AccountRepositoryInterface $accountRepository;
-    private CreateTransactionService $createTransactionService;
-    private CardTransactionRepositoryInterface $cardTransactionRepository;
-    private CardRepositoryInterface $cardRepository;
+    /**
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $createTransactionService;
+    /**
+     * @var mixed
+     */
+    private $cardTransactionRepository;
+    /**
+     * @var mixed
+     */
+    private $cardRepository;
 
     /**
      * @param TransactionRepositoryInterface $transactionRepository
@@ -70,8 +85,8 @@ class CardPaymentTransactionService implements CardPaymentTransactionServiceInte
         }
 
         if (!$card = $this->cardRepository->firstCard((object) [
-            'user_id', '=', $user->id,
-            'account_id', '=', $account->id
+            'user_id' => $user->id,
+            'account_id' => $account->id
         ])) {
             return response()->json(["error" => "Usuário não possui um cartão"]);
         }

@@ -14,16 +14,38 @@ use App\Modules\Account\Services\Contracts\AccountRegisterServiceInterface;
 
 class AccountRegisterService implements AccountRegisterServiceInterface
 {
-    private Document $document;
-    private AccountRepositoryInterface $accountRepository;
-    private GenerateAccount $generateAccount;
-    private CompanyRepositoryInterface $companyRepository;
-    private PersonRepositoryInterface $personRepository;
-    private UserRepositoryInterface $userRepository;
+    /**
+     * @var mixed
+     */
+    private $document;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $generateAccount;
+    /**
+     * @var mixed
+     */
+    private $companyRepository;
+    /**
+     * @var mixed
+     */
+    private $personRepository;
+    /**
+     * @var mixed
+     */
+    private $userRepository;
 
     /**
      * @param Document $document
      * @param AccountRepositoryInterface $accountRepository
+     * @param GenerateAccount $generateAccount
+     * @param CompanyRepositoryInterface $companyRepository
+     * @param PersonRepositoryInterface $personRepository
+     * @param UserRepositoryInterface $userRepository
      */
     public function __construct(
         Document $document,
@@ -68,7 +90,7 @@ class AccountRegisterService implements AccountRegisterServiceInterface
             $authCpf = preg_replace('/[^0-9]/', '', (string) $authUser->cpf);
             if ($cpfCnpj !== $authCpf) {
                 return response()->json([
-                    'error' => 'Você só pode criar conta para o seu próprio CPF',
+                    'error' => 'Você só pode criar conta para o seu próprio CPF'
                 ], 403);
             }
         }
@@ -149,6 +171,7 @@ class AccountRegisterService implements AccountRegisterServiceInterface
             return response()->json(["success" => true, "message" => "Conta tipo Person criada com sucesso", "data" => $account->get()]);
         }
 
+        return response()->json(["error" => "Erro ao cadastrar a conta", "data" => []]);
     }
 
     /**
@@ -166,5 +189,7 @@ class AccountRegisterService implements AccountRegisterServiceInterface
         ])) {
             return response()->json(["success" => true, "message" => "Conta tipo Company criada com sucesso", "data" => $account->get()]);
         }
+
+        return response()->json(["error" => "Erro ao cadastrar a conta", "data" => []]);
     }
 }

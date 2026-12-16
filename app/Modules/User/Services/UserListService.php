@@ -11,8 +11,14 @@ use App\Modules\User\Repositories\Contracts\UserRepositoryInterface;
 
 class UserListService implements UserListServiceInterface
 {
-    private Document $document;
-    private UserRepositoryInterface $userRepository;
+    /**
+     * @var mixed
+     */
+    private $document;
+    /**
+     * @var mixed
+     */
+    private $userRepository;
 
     /**
      * @param Document $document

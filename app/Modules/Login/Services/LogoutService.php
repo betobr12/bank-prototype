@@ -19,15 +19,23 @@ class LogoutService implements LogoutServiceInterface
 
     public function logoutUser(): JsonResponse
     {
-        $user = auth()->user();
+        try {
+            $user = auth()->user();
 
-        dd($user);
-        DB::table("oauth_access_tokens")->where('user_id', '=', $user->id)->delete();
-        return response()->json([
-            "success" => true,
-            "message" => "Logout executed successfully",
-            "status_code" => 200
-        ]);
+            DB::table("oauth_access_tokens")->where('user_id', '=', $user->id)->delete();
+            return response()->json([
+                "success" => true,
+                "message" => "Logout executed successfully",
+                "status_code" => 200
+            ]);
+
+        } catch (\Exception $exception) {
+            return response()->json([
+                "success" => false,
+                "message" => "Erro ao executar logout",
+                "status_code" => 500
+            ]);
+        }
     }
 
 }

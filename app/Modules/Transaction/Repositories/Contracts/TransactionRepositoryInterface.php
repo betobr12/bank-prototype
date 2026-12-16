@@ -13,6 +13,10 @@ interface TransactionRepositoryInterface extends BaseRepositoryInterface
     /**
      * @param object $data
      */
+    public function getTransactions(object $data);
+    /**
+     * @param object $data
+     */
     public function get(object $data);
 
     /**

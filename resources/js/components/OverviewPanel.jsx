@@ -22,7 +22,8 @@ export default function OverviewPanel({
     const cardTransactions = isAdmin
         ? (allMovimentations && allMovimentations.card_transactions) || []
         : (accountData && accountData.card_transactions) || [];
-    const card = accountData && accountData.card;
+    const rawCard = accountData && accountData.card;
+    const card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
 
     const accountTransactions = (accountData && accountData.transactions) || [];
     const allBalances = (allMovimentations && allMovimentations.balances) || [];

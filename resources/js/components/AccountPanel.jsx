@@ -85,7 +85,8 @@ export default function AccountPanel({
     };
 
     const accounts = (accountData && accountData.data_account) || [];
-    const card = accountData && accountData.card;
+    const rawCard = accountData && accountData.card;
+    const card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
     const hasAccount = accounts.length > 0;
 
     return (
@@ -338,11 +339,11 @@ export default function AccountPanel({
                                     </div>
                                     <div>
                                         <strong>Cartão:</strong>{' '}
-                                        {selectedAccount &&
-                                        selectedAccount.card &&
-                                        selectedAccount.card.number_card
-                                            ? selectedAccount.card.number_card
-                                            : 'Não emitido'}
+                                        {(() => {
+                                            const raw = selectedAccount && selectedAccount.card;
+                                            const c = Array.isArray(raw) ? raw[0] : raw;
+                                            return c && c.number_card ? c.number_card : 'Não emitido';
+                                        })()}
                                     </div>
                                 </div>
 

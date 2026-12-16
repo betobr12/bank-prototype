@@ -49740,7 +49740,8 @@ function AccountPanel(_ref) {
     };
   }();
   var accounts = accountData && accountData.data_account || [];
-  var card = accountData && accountData.card;
+  var rawCard = accountData && accountData.card;
+  var card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
   var hasAccount = accounts.length > 0;
   return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-stack"
@@ -49873,7 +49874,11 @@ function AccountPanel(_ref) {
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Titular:"), ' ', selectedSummary && selectedSummary.user_name || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "CPF/CNPJ:"), ' ', selectedSummary && selectedSummary.cpf_cnpj || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Ag\xEAncia:"), ' ', selectedSummary && selectedSummary.agency || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Conta:"), ' ', selectedSummary ? "".concat(selectedSummary.number_account, "-").concat(selectedSummary.digit) : '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Saldo:"), ' ', Number(selectedSummary && selectedSummary.balance || 0).toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL'
-  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Cart\xE3o:"), ' ', selectedAccount && selectedAccount.card && selectedAccount.card.number_card ? selectedAccount.card.number_card : 'Não emitido')), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("h4", {
+  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Cart\xE3o:"), ' ', function () {
+    var raw = selectedAccount && selectedAccount.card;
+    var c = Array.isArray(raw) ? raw[0] : raw;
+    return c && c.number_card ? c.number_card : 'Não emitido';
+  }())), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("h4", {
     style: {
       margin: '0 0 8px'
     }
@@ -50078,6 +50083,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 
 
+function formatCurrency(val) {
+  var num = Number(val || 0);
+  return num.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
 function CardsPanel(_ref) {
   var accountData = _ref.accountData,
     onRefresh = _ref.onRefresh;
@@ -50113,8 +50125,10 @@ function CardsPanel(_ref) {
     _useState14 = _slicedToArray(_useState13, 2),
     feedback = _useState14[0],
     setFeedback = _useState14[1];
-  var card = accountData && accountData.card;
+  var rawCard = accountData && accountData.card;
+  var card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
   var cardTransactions = accountData && accountData.card_transactions || [];
+  var currentCardBalance = cardTransactions.length > 0 ? cardTransactions[cardTransactions.length - 1].balance : 0;
   var handleIssueCard = /*#__PURE__*/function () {
     var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
       var res, _t;
@@ -50284,6 +50298,8 @@ function CardsPanel(_ref) {
   }, "Solicitar Novo Cart\xE3o")), feedback && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-alert bwm-alert--".concat(feedback.type)
   }, feedback.text), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+    className: "bwm-two-col"
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-credit-card-preview"
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-credit-card-preview__top"
@@ -50291,7 +50307,20 @@ function CardsPanel(_ref) {
     className: "bwm-credit-card-preview__number"
   }, card && card.number_card ? card.number_card : '•••• •••• •••• ••••'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-credit-card-preview__bottom"
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("span", null, card ? 'Cartão Ativo' : 'Nenhum cartão emitido'))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("span", null, card ? 'Cartão Ativo' : 'Nenhum cartão emitido'), card && card.account_id && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("span", null, "Conta #", card.account_id))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+    className: "bwm-card"
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+    className: "bwm-card__header"
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("h3", null, "Dados do Cart\xE3o")), card ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
+    className: "bwm-detail-box",
+    style: {
+      marginTop: 0
+    }
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "ID do Cart\xE3o:"), " #", card.id), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "N\xFAmero:"), " ", card.number_card), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Conta Vinculada:"), " #", card.account_id), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Emitido em:"), " ", card.created_at || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("strong", null, "Saldo da Fatura:"), ' ', /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("span", {
+    className: Number(currentCardBalance) >= 0 ? 'bwm-amount--pos' : 'bwm-amount--neg'
+  }, formatCurrency(currentCardBalance)))) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("p", {
+    className: "bwm-empty"
+  }, "Nenhum cart\xE3o emitido para esta conta. Clique em \"Solicitar Novo Cart\xE3o\"."))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-two-col"
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("div", {
     className: "bwm-card"
@@ -50386,7 +50415,9 @@ function CardsPanel(_ref) {
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("thead", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Data"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Loja"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Valor"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("th", null, "Saldo Fatura"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tbody", null, cardTransactions.map(function (ct, idx) {
     return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("tr", {
       key: ct.id || idx
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.date || ct.created_at || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.store || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.value), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.balance));
+    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.date || ct.created_at || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, ct.store || '-'), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", {
+      className: Number(ct.value) >= 0 ? 'bwm-amount--pos' : 'bwm-amount--neg'
+    }, formatCurrency(ct.value)), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default.a.createElement("td", null, formatCurrency(ct.balance)));
   }))))));
 }
 
@@ -50695,7 +50726,8 @@ function OverviewPanel(_ref) {
   var primaryAccount = accounts[0] || null;
   var transactions = isAdmin ? allMovimentations && allMovimentations.transactions || [] : accountData && accountData.transactions || [];
   var cardTransactions = isAdmin ? allMovimentations && allMovimentations.card_transactions || [] : accountData && accountData.card_transactions || [];
-  var card = accountData && accountData.card;
+  var rawCard = accountData && accountData.card;
+  var card = Array.isArray(rawCard) ? rawCard[0] || null : rawCard || null;
   var accountTransactions = accountData && accountData.transactions || [];
   var allBalances = allMovimentations && allMovimentations.balances || [];
   var totalAllBalances = allBalances.reduce(function (sum, item) {

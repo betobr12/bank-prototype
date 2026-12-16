@@ -11,9 +11,18 @@ use App\Modules\Transaction\Services\Contracts\CellRechargeTransactionServiceInt
 
 class CellRechargeTransactionService implements CellRechargeTransactionServiceInterface
 {
-    private TransactionRepositoryInterface $transactionRepository;
-    private AccountRepositoryInterface $accountRepository;
-    private CreateTransactionService $createTransactionService;
+    /**
+     * @var mixed
+     */
+    private $transactionRepository;
+    /**
+     * @var mixed
+     */
+    private $accountRepository;
+    /**
+     * @var mixed
+     */
+    private $createTransactionService;
 
     /**
      * @param TransactionRepositoryInterface $transactionRepository
